@@ -28,6 +28,7 @@ dev = [
 ]
 
 [tool.uv]
+python-preference = "only-managed"
 default-groups = "all"
 
 [build-system]
