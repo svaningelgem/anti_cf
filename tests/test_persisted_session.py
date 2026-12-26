@@ -8,6 +8,7 @@ from unittest.mock import MagicMock
 import pytest
 import pytest_mock
 from requests import HTTPError
+from requests.cookies import RequestsCookieJar
 
 from anti_cf._persistent_session import PersistentSession, session
 
@@ -84,14 +85,15 @@ def test_set_user_agent() -> None:
 def test_load_cookies_exists() -> None:
     """Test loading cookies when file exists."""
     # Setup - create a real cookie file in tmp_path
-    cookies = {"domain.com": {"sessionid": "abc123"}}
+    cookies = RequestsCookieJar()
+    cookies.set("sessionid", "abc123", domain="domain.com")
     PersistentSession._COOKIES_FILE.write_bytes(pickle.dumps(cookies))
 
     ps = PersistentSession()
 
     # Verify cookies were loaded
     assert len(ps.cookies) > 0
-    assert "sessionid" in ps.cookies.get_dict()["domain.com"]
+    assert ps.cookies.get_dict("domain.com") == {"sessionid": "abc123"}
 
 
 def test_load_cookies_exception(mock_logger: dict[str, MagicMock]) -> None:
